@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Relecloud - Подорож на Місяць</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; color: #333; }
+        .cabin { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
+        .success { color: green; font-weight: bold; padding: 10px; background: #e6ffe6; border-radius: 5px;}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <img :src="moonImage" alt="Подорож на Місяць" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
+        
+        <h1>Бронювання подорожі на Місяць (Relecloud)</h1>
+
+        <h2>Оберіть клас каюти:</h2>
+        <div v-for="(cabin, index) in cabins" :key="index" class="cabin">
+            <h3>{{ cabin.name }}</h3>
+            <p>Ціна: ${{ cabin.price }}</p>
+
+            <button v-if="cabin.available" @click="selectCabin(cabin)">Обрати цю каюту</button>
+            <span v-else style="color: red;">❌ Немає вільних місць</span>
+        </div>
+
+        <hr v-if="selectedCabin">
+
+        <div v-if="selectedCabin && !bookingConfirmed">
+            <h3>Оформлення квитка на: {{ selectedCabin.name }}</h3>
+            <form @submit.prevent="bookTrip">
+                <label>Введіть ваше ім'я:</label>
+                <input type="text" v-model="passengerName" required>
+                <button type="submit" style="background-color: #007bff; color: white;">Забронювати місце</button>
+            </form>
+        </div>
+
+        <div v-if="bookingConfirmed" class="success">
+            🎉 {{ bookingSummary }}
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                // б) Зображення
+                const moonImage = ref('https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?q=80&w=1000&auto=format&fit=crop');
+                
+                // в) Дані
+                const cabins = ref([
+                    { name: 'Стандарт (Економ)', price: 150000, available: true },
+                    { name: 'Бізнес (Комфорт)', price: 250000, available: true },
+                    { name: 'Люкс (VIP)', price: 500000, available: false }
+                ]);
+
+                // Стан застосунку
+                const selectedCabin = ref(null);
+                const passengerName = ref('');
+                const bookingConfirmed = ref(false);
+
+                // е) Обробники подій
+                const selectCabin = (cabin) => {
+                    selectedCabin.value = cabin;
+                    bookingConfirmed.value = false;
+                };
+
+                const bookTrip = () => {
+                    if (passengerName.value.trim() !== '') {
+                        bookingConfirmed.value = true;
+                    }
+                };
+
+                // ж) Обчислювана властивість
+                const bookingSummary = computed(() => {
+                    if (!selectedCabin.value) return '';
+                    return `Вітаємо, ${passengerName.value}! Ваше місце у каюті "${selectedCabin.value.name}" успішно заброньовано. До оплати: $${selectedCabin.value.price}.`;
+                });
+
+                return {
+                    moonImage, cabins, selectedCabin, passengerName, bookingConfirmed,
+                    selectCabin, bookTrip, bookingSummary
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
